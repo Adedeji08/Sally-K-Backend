@@ -4,7 +4,9 @@ import { sendSuccess } from "../../utils/apiResponse.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { uploadBuffer, type UploadPurpose } from "./upload.service.js";
 
-const VALID_PURPOSES: UploadPurpose[] = ["brand-logo", "kyc-document", "product-image"];
+// "sketch-render" is excluded — that's only ever written internally when we
+// re-host an AI provider's result image, never by a direct client upload.
+const VALID_PURPOSES: UploadPurpose[] = ["brand-logo", "kyc-document", "product-image", "sketch"];
 
 export const uploadFileHandler = asyncHandler(async (req: Request, res: Response) => {
   const purpose = req.params.purpose as string;

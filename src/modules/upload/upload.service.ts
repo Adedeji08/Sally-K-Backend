@@ -4,6 +4,8 @@ const FOLDER_MAP = {
   "brand-logo": "sallyk/brand-logos",
   "kyc-document": "sallyk/kyc-documents",
   "product-image": "sallyk/product-images",
+  sketch: "sallyk/sketches",
+  "sketch-render": "sallyk/sketch-renders",
 } as const;
 
 export type UploadPurpose = keyof typeof FOLDER_MAP;

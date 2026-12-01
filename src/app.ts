@@ -14,6 +14,7 @@ import orderRoutes from "./modules/order/order.routes.js";
 import paymentRoutes from "./modules/payment/payment.routes.js";
 import loyaltyRoutes from "./modules/loyalty/loyalty.routes.js";
 import measurementRoutes from "./modules/measurement/measurement.routes.js";
+import sketchRoutes from "./modules/sketch/sketch.routes.js";
 
 export const app = express();
 
@@ -42,6 +43,7 @@ app.use("/api/v1/orders", orderRoutes);
 app.use("/api/v1/payments", paymentRoutes);
 app.use("/api/v1/rewards", loyaltyRoutes);
 app.use("/api/v1/measurements", measurementRoutes);
+app.use("/api/v1/sketches", sketchRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

@@ -49,6 +49,12 @@ enum PaymentStatus {
   FAILED
 }
 
+enum SketchRenderStatus {
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
 enum LoyaltyTransactionType {
   EARN
   REDEEM
@@ -115,6 +121,7 @@ model SellerProfile {
   products Product[]
   orders   Order[]
   clients      MeasurementClient[]
+  sketches     Sketch[]
   measurements Measurement[]
 
   createdAt DateTime @default(now())
@@ -314,6 +321,7 @@ model MeasurementClient {
   notes  String?
 
   measurements Measurement[]
+  sketches     Sketch[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -346,4 +354,53 @@ model Measurement {
   @@index([sellerId])
   @@index([clientId])
   @@map("measurements")
+}
+
+// A saved drawing. `style`/`description` on a render aren't DB enums — valid
+// values come from GET /sketches/config, same philosophy as the measurement
+// templates: new styles or guides need no migration.
+model Sketch {
+  id       String        @id @default(uuid())
+  sellerId String
+  seller   SellerProfile @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  // Optional — "For a client" in the drawing screen, sourced from the
+  // Measurement Book. Kept even if the client is later deleted.
+  clientId String?
+  client   MeasurementClient? @relation(fields: [clientId], references: [id], onDelete: SetNull)
+
+  name     String
+  notes    String?
+  imageUrl String // the hand-drawn (or imported) sketch, stored via the upload module
+
+  renders SketchRender[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([sellerId])
+  @@map("sketches")
+}
+
+// One "bring it to life" attempt. AI generation runs with an external
+// provider in the background — see sketch.ai-provider.ts; the frontend
+// polls GET /sketches/:id until status leaves PROCESSING, which also lazily
+// re-checks the provider so no separate worker process is needed.
+model SketchRender {
+  id       String @id @default(uuid())
+  sketchId String
+  sketch   Sketch @relation(fields: [sketchId], references: [id], onDelete: Cascade)
+
+  style       String
+  description String?
+  status      SketchRenderStatus @default(PROCESSING)
+  // The external provider's job id, used to poll for a result.
+  providerJobId  String?
+  resultImageUrl String?
+  errorMessage   String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([sketchId])
+  @@map("sketch_renders")
 }
